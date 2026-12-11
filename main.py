@@ -1,19 +1,23 @@
-"""One-line entry for the make.fun bounty "One Line for 2027: Bitcoin and AI".
+"""One line for 2027: Bitcoin and AI.
 
-Writes one line about Bitcoin and AI in 2027 (106 characters) to
-/output/entry.txt and prints it to stdout. Standard library only.
+The line is 107 characters, within the bounty's 200-character limit.
 """
 
-import os
+LINE = (
+    "By 2027 my AI agent will buy the top, sell the bottom, "
+    "and blame the market — exactly like me, only faster."
+)
 
-LINE = "By 2027 my AI agent will buy the top, sell the bottom, and blame the market — exactly like me, only faster."
 
+def main() -> None:
+    """Print the line and write it to /output/entry.txt.
 
-def main():
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
-        f.write(LINE)
+    The /output directory is created by the runner (or the CI workflow),
+    so this program writes the file directly without creating folders.
+    """
     print(LINE)
+    with open("/output/entry.txt", "w", encoding="utf-8") as f:
+        f.write(LINE + "\n")
 
 
 if __name__ == "__main__":
