@@ -1,6 +1,8 @@
 name: Verify one-liner
 
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
 
 jobs:
   verify:
@@ -10,12 +12,22 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Run program
+      - name: Check syntax
+        run: python3 -c "import ast; ast.parse(open('main.py').read())"
+      - name: Run the program
         run: |
           sudo mkdir -p /output
           sudo chmod 777 /output
           python3 main.py
-          python3 one_liner.py
-      - name: Check entry file
+      - name: Check /output/entry.txt
         run: |
-          python3 -c "from pathlib import Path; t = Path('/output/entry.txt').read_text(encoding='utf-8'); assert chr(10) not in t, 'entry has a newline'; assert 1 <= len(t) <= 200, len(t); print(len(t)); print(t)"
+          python3 - <<'PY'
+          with open("/output/entry.txt", "rb") as f:
+              data = f.read()
+          assert data.endswith(b"\n"), "entry.txt must end with a newline"
+          text = data.decode("utf-8")
+          lines = text.splitlines()
+          assert len(lines) == 1, f"expected exactly one line, got {len(lines)}"
+          assert 1 <= len(lines[0]) <= 200, f"line length {len(lines[0])} out of range 1-200"
+          print(f"OK: one line, {len(lines[0])} characters")
+          PY
